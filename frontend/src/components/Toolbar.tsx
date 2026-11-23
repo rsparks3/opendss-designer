@@ -2,7 +2,7 @@ import { chooseOverlay, save } from '../lib/fileActions'
 import { OVERLAY_CHOICES, solveNow, toggleAutoSolve } from '../lib/menus'
 import { redo, undo, useCircuitStore } from '../store/circuitStore'
 import { signalStruggle } from '../store/hintStore'
-import { useResultsStore } from '../store/resultsStore'
+import { useResultsStore, type OverlayMode } from '../store/resultsStore'
 import { useUiStore } from '../store/uiStore'
 import { listed } from '../lib/scenarios'
 
@@ -10,11 +10,6 @@ import { listed } from '../lib/scenarios'
  * The row under the menu bar: only what gets pressed all day. Everything
  * else, and everything here too, is in the menus.
  */
-/** Overlays reached from their own tab and the Analysis menu rather than
- *  the toolbar, which stays one row high. */
-// Kept to the Analysis → Overlay menu: the toolbar must stay one row at 1280 px.
-const STUDY_OVERLAYS = new Set(['compare', 'hosting', 'islands', 'duty'])
-
 export function Toolbar() {
   const name = useCircuitStore((s) => s.name)
   const setName = useCircuitStore((s) => s.setName)
@@ -141,6 +136,23 @@ export function Toolbar() {
           )}
         </div>
       )}
+      <div className="tb-group overlay-group">
+        <select
+          className={`tb-level${overlay !== 'off' ? ' tb-overlay-on' : ''}`}
+          aria-label="Overlay"
+          title={OVERLAY_CHOICES.find((o) => o.mode === overlay)?.title ?? 'Colour the drawing with results (also Analysis → Overlay)'}
+          value={overlay}
+          onChange={(e) => {
+            const rs = useResultsStore.getState()
+            if (rs.result && rs.stale && rs.analysisMode !== 'timeseries') signalStruggle('overlay-stale')
+            chooseOverlay(e.target.value as OverlayMode)
+          }}
+        >
+          {OVERLAY_CHOICES.map((o) => (
+            <option key={o.mode} value={o.mode}>{o.mode === 'off' ? 'No overlay' : `Overlay: ${o.label}`}</option>
+          ))}
+        </select>
+      </div>
       <div className="tb-group">
         <button
           className={analysisMode === 'snapshot' ? 'active' : ''}
@@ -156,23 +168,6 @@ export function Toolbar() {
         >
           Time series
         </button>
-      </div>
-      <div className="tb-group overlay-group">
-        <span className="tb-label">Overlay:</span>
-        {OVERLAY_CHOICES.filter((o) => !STUDY_OVERLAYS.has(o.mode)).map((o) => (
-          <button
-            key={o.mode}
-            className={overlay === o.mode ? 'active' : ''}
-            onClick={() => {
-              const rs = useResultsStore.getState()
-              if (rs.result && rs.stale && rs.analysisMode !== 'timeseries') signalStruggle('overlay-stale')
-              chooseOverlay(o.mode)
-            }}
-            title={o.title}
-          >
-            {o.label}
-          </button>
-        ))}
       </div>
     </div>
   )

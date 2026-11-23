@@ -86,7 +86,7 @@ test('fault overlay, losses tab, and voltage profile', async ({ page }) => {
   ).toBeVisible({ timeout: 20_000 })
 
   // Fault overlay triggers the fault study lazily and shows kA badges.
-  await page.getByRole('button', { name: 'Fault' }).click()
+  await page.getByLabel('Overlay', { exact: true }).selectOption('fault')
   await expect(
     page.locator('.result-badge').filter({ hasText: 'kA' }).first(),
   ).toBeVisible({ timeout: 20_000 })

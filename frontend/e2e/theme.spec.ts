@@ -57,7 +57,7 @@ test('a phase colour picked in Preferences recolours the Phases overlay', async 
     store.updateEdgeParams('e4', { phases: 1, phasing: 'B' })
     store.updateEdgeParams('e4b', { phases: 1, phasing: 'B', linecode: '' })
   })
-  await page.getByRole('button', { name: 'Phases', exact: true }).click()
+  await page.getByLabel('Overlay', { exact: true }).selectOption('phases')
   await expect.poll(() => strokeOf(page, 'e4')).toBe('rgb(21, 101, 192)')
 
   await menu(page, 'View', 'Preferences…')

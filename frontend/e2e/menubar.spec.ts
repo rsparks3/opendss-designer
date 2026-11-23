@@ -87,7 +87,7 @@ test('Analysis menu mirrors the toolbar: overlay radio and F5 solves', async ({ 
   await page.keyboard.press('F5')
   await expect(page.locator('.result-badge').filter({ hasText: 'pu' }).first()).toBeVisible({ timeout: 20_000 })
   await menu(page, 'Analysis', 'Overlay', 'Phases')
-  await expect(page.getByRole('button', { name: 'Phases', exact: true })).toHaveClass(/active/)
+  await expect(page.getByLabel('Overlay', { exact: true })).toHaveValue('phases')
   const voltages = await menuItem(page, 'Analysis', 'Overlay', 'Voltages')
   await expect(voltages).toHaveAttribute('aria-checked', 'false')
 })

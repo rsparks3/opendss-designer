@@ -109,7 +109,7 @@ test('results name the phase a lateral is on', async ({ page }) => {
 // commercial planning tools show it. Nothing here needs a solve.
 test('the Phases overlay colours lines by their phase and buses by what reaches them', async ({ page }) => {
   await openWithFixture(page)
-  await page.getByRole('button', { name: 'Phases', exact: true }).click()
+  await page.getByLabel('Overlay', { exact: true }).selectOption('phases')
   await expect(page.locator('.phase-legend')).toBeVisible()
 
   const rgb = (hex: string) => {
@@ -162,7 +162,7 @@ test('the Phases overlay colours lines by their phase and buses by what reaches 
   await expect.poll(loadStroke).toBe(rgb('#2e7d32'))
 
   // Any other overlay puts the drawing back in ink.
-  await page.getByRole('button', { name: 'Off', exact: true }).click()
+  await page.getByLabel('Overlay', { exact: true }).selectOption('off')
   await expect(page.locator('.phase-legend')).toHaveCount(0)
   expect(await strokeOf('e4')).toBe(rgb('#263238'))
   expect(await loadStroke()).toBe(rgb('#263238'))

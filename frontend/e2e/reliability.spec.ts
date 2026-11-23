@@ -24,7 +24,7 @@ test('the Reliability overlay runs the study and colours the sections', async ({
     s.updateNodeParams('n_load', { numcust: 120 })
     s.updateNodeParams('n_load2', { numcust: 30 })
   })
-  await page.locator('.overlay-group').getByRole('button', { name: 'Reliability', exact: true }).click()
+  await page.getByLabel('Overlay', { exact: true }).selectOption('reliability')
   const legend = page.getByRole('list', { name: 'Reliability' })
   await expect(legend).toBeVisible({ timeout: 20_000 })
   await expect(legend).toContainText('SAIFI')

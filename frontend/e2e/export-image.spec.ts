@@ -43,7 +43,7 @@ test('SVG export is a native vector drawing carrying the active overlay', async 
     // Something selected: the export must not carry the editor's blue outline.
     store.selectOnly('edge', 'e1')
   })
-  await page.getByRole('button', { name: 'Phases', exact: true }).click()
+  await page.getByLabel('Overlay', { exact: true }).selectOption('phases')
   await expect(page.locator('.phase-badge').first()).toBeVisible()
   // Zoomed and panned: the export must not depend on the view.
   await page.locator('.react-flow__controls-zoomout').click()

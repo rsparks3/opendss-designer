@@ -89,7 +89,7 @@ puts up a short card saying what does. The ones it knows:
 | A wire dropped on nothing, twice | It has to end on another element's dot (it snaps on from 30 px) |
 | An existing wire's end picked up and put back, twice | ++alt++ and drag starts a second wire from an occupied dot |
 | Solve pressed while errors block it | The Problems tab lists them; click one to jump there |
-| Overlay buttons pressed on stale results | Solve (++f5++) or **Auto** refreshes them |
+| An overlay picked on stale results | Solve (++f5++) or **Auto** refreshes them |
 | The view parked on empty canvas | **View → Fit** (++ctrl+shift+h++) |
 | An element double-clicked with the properties panel collapsed | The chevron on the right edge opens it |
 | A connection drawn and at once deleted, twice | ++w++ wire or ++e++ line is chosen before you draw |
@@ -108,7 +108,7 @@ which panels show), **Arrange** (clean up, rotate, straighten), **Analysis**
 item prints its shortcut beside it, and **Help → Keyboard shortcuts** (or
 `?`) lists them all. The row under the menus keeps what gets pressed
 all day: the circuit name, undo/redo, **Solve** (++f5++), **Auto**, the
-analysis mode and the overlay buttons. *Unsaved changes* appears beside the
+analysis mode and the overlay dropdown. *Unsaved changes* appears beside the
 name while there is something to save; click it to save.
 
 ## Save, export, import

@@ -136,10 +136,10 @@ test('time-series mode: disabled snapshot buttons, run, graph, scrubbing', async
   // Regression: loading the circuit marked results stale; the fresh run must
   // still render loading pies on line edges (activeStale, not the snapshot
   // stale flag, governs the scrub view).
-  await page.getByRole('button', { name: 'Loading' }).click()
+  await page.getByLabel('Overlay', { exact: true }).selectOption('loading')
   await expect(page.locator('.edge-result').first()).toBeVisible()
   await expect(page.locator('.edge-result').first()).toContainText('%')
-  await page.getByRole('button', { name: 'Voltages' }).click()
+  await page.getByLabel('Overlay', { exact: true }).selectOption('voltage')
   // The time chart shows the scrub cursor. (A vertical SVG line has a
   // zero-width bounding box, which Playwright's visibility check rejects —
   // assert presence instead.)

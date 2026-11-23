@@ -1706,6 +1706,7 @@ kbd {
 .compare-panel { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
 .compare-panel tr.violation td { color: var(--err, #c62828); }
 .tb-planning { gap: 4px; }
+.tb-overlay-on { border-color: var(--accent); }
 .tb-level { font: inherit; font-size: 12px; max-width: 170px; height: 28px; padding: 0 4px; box-sizing: border-box; }
 .tb-scenario-on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .levels-table input, .levels-table select { width: 100%; box-sizing: border-box; font: inherit; font-size: 12px; }
