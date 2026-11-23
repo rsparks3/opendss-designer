@@ -366,6 +366,9 @@ export function buildMenus(ops: CanvasOps, samples: SampleMeta[], convert: Conve
         checked: ui.view === 'script',
         title: 'The OpenDSS script the drawing compiles to (read-only)',
       }),
+      item('Map wizard…', () => ui.setMapWizard(true), {
+        title: 'Put the circuit on a map: find the site, lay it out, place elements by clicking, check line lengths',
+      }),
       sep,
       item('Zoom in', ops.zoomIn, { keys: 'Mod+=' }),
       item('Zoom out', ops.zoomOut, { keys: 'Mod+-' }),

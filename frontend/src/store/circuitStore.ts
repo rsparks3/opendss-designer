@@ -74,6 +74,9 @@ export interface CircuitState {
    *  takes an element's own coordinate away, so the map places it from its
    *  neighbours again. */
   setGeo: (moves: Record<string, GeoPoint | null>) => void
+  /** Bends of line edges on the map, in the circuit's `crs`; null or empty
+   *  straightens the line. */
+  setRoutes: (routes: Record<string, GeoPoint[] | null>) => void
   /** The study report's title block; cosmetic, results stay valid. */
   study: StudyInfoJSON | null
   setStudy: (study: StudyInfoJSON | null) => void
@@ -676,6 +679,18 @@ export const useCircuitStore = create<CircuitState>()(
             if (geo) return { ...n, data: { ...n.data, geo } }
             const { geo: _gone, ...data } = n.data
             return { ...n, data }
+          }),
+          dirty: true,
+        })),
+      setRoutes: (routes) =>
+        set((s) => ({
+          edges: s.edges.map((e) => {
+            if (!(e.id in routes)) return e
+            const pts = routes[e.id]
+            if (pts?.length) return { ...e, data: { ...(e.data ?? { params: {} }), geometry: pts } }
+            if (!e.data?.geometry) return e
+            const { geometry: _gone, ...data } = e.data
+            return { ...e, data }
           }),
           dirty: true,
         })),

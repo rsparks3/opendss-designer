@@ -1630,7 +1630,44 @@ kbd {
   background: rgba(255, 255, 255, 0.8); color: #333; padding: 1px 5px; border-radius: 3px;
 }
 
-/* ---------- GIS import dialog ---------- */
+/* ---------- Map wizard (Map view side panel) ---------- */
+.map-wizard {
+  position: absolute; top: 48px; right: 10px; bottom: 28px; z-index: 6; width: 320px;
+  display: flex; flex-direction: column; overflow: auto;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); font-size: 12.5px;
+}
+.map-wizard-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid var(--rule); }
+.map-wizard-close { border: none; background: none; font-size: 18px; line-height: 1; padding: 0 4px; cursor: pointer; color: var(--muted); }
+.map-wizard-steps { display: flex; border-bottom: 1px solid var(--rule); }
+.map-wizard-steps button { flex: 1; border: none; border-radius: 0; background: none; padding: 6px 4px; cursor: pointer; color: var(--muted); }
+.map-wizard-steps button.active { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); font-weight: 600; }
+.map-wizard-body { display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+.map-wizard-body p { margin: 0; }
+.map-wizard-row { display: flex; align-items: center; gap: 6px; }
+.map-wizard-row input { flex: 1; min-width: 0; }
+.map-wizard-field { display: flex; flex-direction: column; gap: 3px; }
+.map-wizard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.map-wizard-grid label { display: flex; flex-direction: column; gap: 2px; }
+.map-wizard-grid input { width: 100%; box-sizing: border-box; }
+.map-wizard-box { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 5px; margin: 0; }
+.map-wizard-box legend { font-weight: 600; padding: 0 4px; }
+.map-wizard-hint, .map-wizard-note { color: var(--muted); font-size: 12px; }
+.map-wizard-note { background: var(--subtle); border-radius: 4px; padding: 4px 6px; }
+.map-wizard-error { color: var(--danger); font-size: 12px; }
+.map-wizard-waiting { color: var(--accent); font-weight: 600; }
+.map-wizard-list { list-style: none; margin: 0; padding: 0; max-height: 200px; overflow: auto; border: 1px solid var(--rule); border-radius: 4px; }
+.map-wizard-list li { display: flex; align-items: center; gap: 4px; padding: 1px 4px; border-bottom: 1px solid var(--rule); }
+.map-wizard-list li > span { flex: 1; }
+.map-wizard-list li.active { background: var(--selected); }
+.map-wizard-list li > button:first-child:last-child { flex: 1; text-align: left; border: none; background: none; padding: 3px 2px; cursor: pointer; }
+.map-wizard-type { color: var(--faint); font-size: 11px; }
+.map-wizard-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; justify-content: flex-end; }
+.map-wizard-table { width: 100%; font-size: 12px; }
+.map-wizard-table tr.warning td { background: color-mix(in srgb, #ffb300 12%, transparent); }
+.map-wizard-site { justify-content: space-between; }
+
+
 .gis-dialog { max-height: 86vh; overflow: auto; }
 .gis-files { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; align-items: flex-start; }
 .gis-layer legend { display: flex; gap: 8px; align-items: baseline; }

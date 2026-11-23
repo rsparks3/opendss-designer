@@ -30,6 +30,49 @@ the phases they carry. Hover over anything for its results.
 Placing and wiring new elements stays on the one-line, where the terminals
 are.
 
+- **Bend a line**: double-click it on the map to add a bend there. Select
+  the line to see its bends; drag one to move it, double-click one to take it
+  out. Bends are the line's route, the same as a GIS import brings.
+
+## The map wizard
+
+A circuit drawn by hand has no coordinates, so the map starts empty.
+**Open the map wizard** (in the empty map's message, the **Map wizard**
+button on the map's toolbar, or **View → Map wizard…**) puts it on the
+ground in three steps, in a panel beside the map:
+
+1. **Site.** Say where the facility is: **Click on the map** and click the
+   site, type **Latitude, longitude** (decimal degrees, as copied from a
+   web map), or **Search** an address or place name. Search sends what you
+   type to OpenStreetMap's Nominatim service, so leave it out for a site
+   whose address should stay private. A red pin marks the site.
+2. **Place.** **Lay out** places everything not yet placed, either
+   - *from the one-line drawing*: its arrangement kept, scaled to **Across**
+     metres and turned by **Turn** degrees about the site (once two or more
+     elements are placed, the drawing is fitted to them instead), or
+   - *from the line lengths*: things joined with no line between them (a
+     switchgear lineup, a substation) kept together, and those groups spaced
+     so the straight distance between them follows the cable between them.
+
+   Or place by hand: pick an element in **Not placed** and click the map;
+   the list moves on to the next. The list is the busbars, the elements a
+   line ends on, and transformers, regulators and the source. Breakers and
+   fuses between them sit midway, and loads and DER fan out around what they
+   hang from. **Pin another element** gives anything else a place of its
+   own, a generator yard across the road, say. Everything placed can be
+   dragged (select it first), moved again or removed from the **Placed**
+   list. Lay out only fills in what is missing; **Clear coordinates** starts
+   over.
+3. **Lengths.** Each line's entered length beside its distance on the map,
+   bends included, with the difference. Map positions never change a
+   result. Tick a line and **Use the map length** to make its length the map
+   distance, in the line's own units.
+
+The wizard writes latitude and longitude (`EPSG:4326`) unless the circuit
+already has a coordinate system, in which case it writes in that. Each
+layout, placement or length update is one undo step. Coordinates belong to
+the base case: with a scenario open the wizard offers to return to it.
+
 ## Where the coordinates come from
 
 - A `.dss` file's `BusCoords` or `LatLongCoords`, kept exactly as written.

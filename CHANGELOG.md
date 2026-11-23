@@ -8,6 +8,24 @@ This project follows [Semantic Versioning](https://semver.org/).
 Facility planning, milestone B (planning studies), on top of milestone A
 below. `frontend/e2e/planning.spec.ts` runs its exit demo end to end.
 
+### Added
+
+- **Map wizard.** A circuit with no coordinates can now be put on the map
+  (Map view → **Open the map wizard**, or **View → Map wizard…**): find the
+  site by clicking, typing latitude and longitude, or an address search
+  (OpenStreetMap Nominatim, only when **Search** is pressed); lay it out from
+  the one-line drawing or from the line lengths; place or pin elements by
+  clicking; and compare each line's length with its map distance, taking the
+  map length for the lines ticked. A circuit with no coordinates shows the
+  world map, in latitude and longitude, instead of an empty grid.
+- **Line bends on the map.** Double-click a line on the map to add a bend;
+  drag a bend to move it, double-click it to remove it.
+
+### Changed
+
+- The toolbar's overlay buttons are one **Overlay** dropdown beside the
+  scenario selector, with every overlay in it.
+
 ### Added (milestone B)
 
 - **N-1 for facilities.** The contingency sweep reports the load left dark

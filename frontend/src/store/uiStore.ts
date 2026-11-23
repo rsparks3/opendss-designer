@@ -59,6 +59,15 @@ interface UiState {
    *  OpenDSS script it compiles to. */
   view: View
   setView: (v: View) => void
+  /** The map wizard (Map view side panel): where the site is, and what a
+   *  click on the map does while it is open -- drop the site marker, or
+   *  place one element. */
+  mapWizard: boolean
+  setMapWizard: (open: boolean) => void
+  mapTool: { kind: 'anchor' } | { kind: 'place'; id: string } | null
+  setMapTool: (t: { kind: 'anchor' } | { kind: 'place'; id: string } | null) => void
+  mapAnchor: { lon: number; lat: number } | null
+  setMapAnchor: (a: { lon: number; lat: number } | null) => void
   /** The map's background: OpenStreetMap, an XYZ tile URL of the user's
    *  own (satellite, a utility's tile server), or none. */
   basemap: 'osm' | 'custom' | 'none'
@@ -181,6 +190,12 @@ export const useUiStore = create<UiState>()((set, get) => ({
 
   view: 'schematic',
   setView: (view) => set({ view }),
+  mapWizard: false,
+  setMapWizard: (mapWizard) => set(mapWizard ? { mapWizard, view: 'geographic' } : { mapWizard, mapTool: null }),
+  mapTool: null,
+  setMapTool: (mapTool) => set({ mapTool }),
+  mapAnchor: null,
+  setMapAnchor: (mapAnchor) => set({ mapAnchor }),
   basemap: ((): 'osm' | 'custom' | 'none' => {
     const v = readPref('basemap')
     return v === 'custom' || v === 'none' ? v : 'osm'
