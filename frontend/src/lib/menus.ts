@@ -1,3 +1,4 @@
+import { deleteUnderlayImage } from './underlay'
 import type { ConvertFormats, SampleMeta } from './api'
 import {
   chooseOverlay,
@@ -240,6 +241,9 @@ export function buildMenus(ops: CanvasOps, samples: SampleMeta[], convert: Conve
         kind: 'sub',
         label: 'Import from',
         items: [
+          item('One-line from a PDF…', () => ui.openDialog('pdfImport'), {
+            title: 'Read a one-line diagram off a page of a drawing set, scanned or not, or lay the page behind the canvas to trace',
+          }),
           item('GIS layers or CSV tables…', () => ui.openDialog('gis'), {
             title: 'Shapefiles, GeoJSON or CSV: map each layer to an element class and its columns to properties',
           }),
@@ -311,6 +315,10 @@ export function buildMenus(ops: CanvasOps, samples: SampleMeta[], convert: Conve
               }]
             : []),
           sep,
+          item('Drawing sheet (PDF)…', () => ui.openDialog('sheet'), {
+            title: 'The one-line on a titled sheet: paper size, border, title block, notes and a panel schedule',
+            disabled: blank,
+          }),
           item('Image (SVG)', () => void exportImage('svg'), {
             title: 'An editable vector drawing, with the active overlay and a legend',
             disabled: blank,
@@ -369,6 +377,37 @@ export function buildMenus(ops: CanvasOps, samples: SampleMeta[], convert: Conve
       item('Map wizard…', () => ui.setMapWizard(true), {
         title: 'Put the circuit on a map: find the site, lay it out, place elements by clicking, check line lengths',
       }),
+      ...(cs.underlay
+        ? [
+            {
+              kind: 'sub' as const,
+              label: 'Underlay',
+              items: [
+                item('Show', () => cs.setUnderlay({ ...cs.underlay!, visible: !cs.underlay!.visible }), {
+                  checked: cs.underlay.visible,
+                  title: `The scan behind the drawing (${cs.underlay.name})`,
+                }),
+                item('Move and resize…', () => {
+                  cs.setUnderlay({ ...cs.underlay!, visible: true })
+                  ui.setUnderlayEdit(true)
+                }, { title: 'Drag the scan about and resize it by a corner, to line it up with the drawing' }),
+                sep,
+                ...([15, 30, 50, 80] as const).map((pct) =>
+                  item(`${pct} %`, () => cs.setUnderlay({ ...cs.underlay!, opacity: pct / 100, visible: true }), {
+                    radio: true,
+                    checked: Math.round(cs.underlay!.opacity * 100) === pct,
+                  }),
+                ),
+                sep,
+                item('Remove', () => {
+                  void deleteUnderlayImage(cs.underlay!.id)
+                  ui.setUnderlayEdit(false)
+                  cs.setUnderlay(null)
+                }, { title: 'Take the scan off the drawing; the elements stay' }),
+              ],
+            },
+          ]
+        : []),
       sep,
       item('Zoom in', ops.zoomIn, { keys: 'Mod+=' }),
       item('Zoom out', ops.zoomOut, { keys: 'Mod+-' }),

@@ -128,6 +128,8 @@ describe('circuit JSON round trip', () => {
       scenarios: FIXTURE.scenarios ?? [],
       tagVocabulary: FIXTURE.tagVocabulary ?? [],
       allocations: FIXTURE.allocations ?? [],
+      sheet: FIXTURE.sheet ?? null,
+      underlay: FIXTURE.underlay ?? null,
     })
     // Serialize both so undefined-vs-absent differences disappear.
     expect(JSON.parse(JSON.stringify(out))).toEqual(JSON.parse(JSON.stringify(FIXTURE)))

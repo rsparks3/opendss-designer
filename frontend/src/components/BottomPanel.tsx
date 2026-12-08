@@ -1,3 +1,4 @@
+import { focusElement } from '../lib/fileActions'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import {
   FIELDS,
@@ -104,7 +105,13 @@ function ProblemsTab() {
           onClick={() => {
             if (i.nodeId) selectOnly('node', i.nodeId)
             else if (i.edgeId) selectOnly('edge', i.edgeId)
+            else return
+            // Select it and go to it: on a large drawing the selection
+            // alone is somewhere off screen.
+            useUiStore.getState().setView('schematic')
+            focusElement({ nodeId: i.nodeId ?? undefined, edgeId: i.edgeId ?? undefined })
           }}
+          title={i.nodeId || i.edgeId ? 'Click to select it and bring it into view' : undefined}
           style={{ cursor: i.nodeId || i.edgeId ? 'pointer' : 'default' }}
         >
           {i.message}

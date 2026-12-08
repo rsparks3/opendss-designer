@@ -287,6 +287,69 @@ export interface CircuitJSON {
   allocations?: AllocationJSON[] | null
   /** Saved device sets for the time-current plot. */
   tccSets?: TccSetJSON[] | null
+  /** The sheet the drawing is plotted on: paper, title block, notes. */
+  sheet?: SheetJSON | null
+  /** A scanned drawing laid behind the one-line to trace over. */
+  underlay?: UnderlayJSON | null
+}
+
+/** One line of a drawing's revision block. */
+export interface RevisionJSON {
+  no: string
+  description: string
+  date: string
+}
+
+/** The sheet a drawing is plotted on, as a set of record drawings is: a
+ *  paper size, a border with zone marks, and a title block down the right
+ *  edge. Every string is the user's; an empty one prints as nothing. */
+export interface SheetJSON {
+  /** A key of PAPER_SIZES in lib/sheet. */
+  paper: string
+  /** Who produced it: firm name, then address lines under it. */
+  firm: string
+  firmAddress: string
+  /** A logo above the firm's name, as a PNG/JPEG data URI (kept small). */
+  logo?: string | null
+  /** What it is a drawing of: the facility, then address lines under it. */
+  project: string
+  projectAddress: string
+  projectNo: string
+  /** "ELECTRICAL ONE-LINE DIAGRAM". */
+  sheetTitle: string
+  /** "E-600". */
+  sheetNo: string
+  /** The status line across the foot: "CURRENT BUILD — NOT FOR CONSTRUCTION". */
+  issue: string
+  /** As printed; blank means today. */
+  date: string
+  scale: string
+  drawn: string
+  checked: string
+  approved: string
+  revisions: RevisionJSON[]
+  /** General notes, one per line, printed numbered on the sheet. */
+  notes: string
+  /** The bus whose breakers are tabulated on the sheet; blank for none. */
+  scheduleBus?: string | null
+  /** Zone marks (1-6 / A-D) around the border. */
+  zones?: boolean
+}
+
+/** Where a traced-over scan sits on the drawing. The pixels are not in the
+ *  project (a sheet is megabytes, and the document travels to the server on
+ *  every solve): they are kept in this browser, keyed by `id`. */
+export interface UnderlayJSON {
+  id: string
+  /** The file and page it came from, for the user to find it again. */
+  name: string
+  x: number
+  y: number
+  width: number
+  height: number
+  /** 0..1 */
+  opacity: number
+  visible: boolean
 }
 
 /** Scale the loads below a meter point so the solve agrees with a measured

@@ -104,8 +104,12 @@ class SecurityHeadersMiddleware:
     #: modules, so no inline script is needed. blob:/data: images cover the
     #: canvas export and object-URL download paths; https: covers map tiles
     #: (OpenStreetMap by default, or any tile server the user names).
+    #: 'wasm-unsafe-eval' lets a page compile WebAssembly and nothing else:
+    #: the PDF import reads scanned drawings in the browser (pdf.js's image
+    #: decoder, the OCR engine), both WebAssembly served from this origin.
+    #: Workers fall back to script-src, so they too must come from here.
     CSP = ("default-src 'self'; "
-           "script-src 'self'; "
+           "script-src 'self' 'wasm-unsafe-eval'; "
            "style-src 'self' 'unsafe-inline'; "
            "img-src 'self' data: blob: https:; "
            "connect-src 'self'; "

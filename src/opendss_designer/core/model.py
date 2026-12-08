@@ -382,6 +382,54 @@ class StudyInfo(BaseModel):
     units: Literal["metric", "imperial"] = "metric"
 
 
+class Revision(BaseModel):
+    no: Annotated[str, Field(max_length=20)] = ""
+    description: Annotated[str, Field(max_length=200)] = ""
+    date: Annotated[str, Field(max_length=40)] = ""
+
+
+class Sheet(BaseModel):
+    """The sheet a drawing is plotted on: paper size, border, and a title
+    block down the right edge, as a set of record drawings has. Read by the
+    sheet export in the browser and by nothing here; carried so a document
+    that passes through the server comes back whole."""
+
+    paper: Annotated[str, Field(max_length=40)] = "ARCH D"
+    firm: Annotated[str, Field(max_length=200)] = ""
+    firmAddress: Annotated[str, Field(max_length=600)] = ""
+    # A small logo as a data URI.
+    logo: Annotated[str, Field(max_length=400_000)] | None = None
+    project: Annotated[str, Field(max_length=200)] = ""
+    projectAddress: Annotated[str, Field(max_length=600)] = ""
+    projectNo: Annotated[str, Field(max_length=80)] = ""
+    sheetTitle: Annotated[str, Field(max_length=200)] = ""
+    sheetNo: Annotated[str, Field(max_length=40)] = ""
+    issue: Annotated[str, Field(max_length=120)] = ""
+    date: Annotated[str, Field(max_length=40)] = ""
+    scale: Annotated[str, Field(max_length=40)] = ""
+    drawn: Annotated[str, Field(max_length=80)] = ""
+    checked: Annotated[str, Field(max_length=80)] = ""
+    approved: Annotated[str, Field(max_length=80)] = ""
+    revisions: Annotated[list[Revision], Field(max_length=40)] = Field(default_factory=list)
+    notes: Annotated[str, Field(max_length=MAX_COMMENT_TEXT * 2)] = ""
+    scheduleBus: Annotated[str, Field(max_length=128)] | None = None
+    zones: bool = True
+
+
+class Underlay(BaseModel):
+    """Where a scanned drawing sits behind the one-line. Placement only: the
+    pixels stay in the browser that imported them."""
+
+    id: Annotated[str, Field(max_length=64)]
+    name: Annotated[str, Field(max_length=300)] = ""
+    x: float = 0.0
+    y: float = 0.0
+    width: Annotated[float, Field(gt=0)] = 1.0
+    height: Annotated[float, Field(gt=0)] = 1.0
+    opacity: Annotated[float, Field(ge=0, le=1)] = 0.35
+    visible: bool = True
+
+
 class Circuit(BaseModel):
     version: int = 1
     name: str = "circuit"
@@ -460,6 +508,10 @@ class Circuit(BaseModel):
     allocations: Annotated[list[Allocation], Field(max_length=100)] | None = None
     # Saved device sets for the time-current plot.
     tccSets: Annotated[list[TccSet], Field(max_length=100)] | None = None
+    # Record drawings: the sheet the one-line is plotted on, and a scan
+    # laid behind it to trace over.
+    sheet: Sheet | None = None
+    underlay: Underlay | None = None
 
     @property
     def criteria(self) -> Limits:

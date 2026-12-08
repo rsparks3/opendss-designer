@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "name": "schema-fixture",
   "nodes": [
     {
@@ -492,5 +492,14 @@
       "lastIterations": 3,
       "lastConverged": true
     }
-  ]
+  ],
+  "sheet": {
+    "paper": "ARCH D (24 × 36 in)", "firm": "Example Engineering", "firmAddress": "1 Main St\nAnytown", "logo": null,
+    "project": "Demo Substation", "projectAddress": "2 Station Rd", "projectNo": "0001",
+    "sheetTitle": "ELECTRICAL ONE-LINE DIAGRAM", "sheetNo": "E-1", "issue": "CURRENT BUILD — NOT FOR CONSTRUCTION",
+    "date": "", "scale": "NOT TO SCALE", "drawn": "AB", "checked": "", "approved": "",
+    "revisions": [{ "no": "1", "description": "Record survey", "date": "2026-12-08" }],
+    "notes": "All conductors copper.\nVerify in field.", "scheduleBus": null, "zones": true
+  },
+  "underlay": { "id": "u1fixture", "name": "plans.pdf p.1", "x": 0, "y": 0, "width": 1200, "height": 800, "opacity": 0.3, "visible": true }
 }

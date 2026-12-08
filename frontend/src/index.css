@@ -1950,3 +1950,78 @@ kbd {
 
 .sizing-chart svg { max-width: 100%; height: auto; }
 .reliability-index.bad { color: var(--danger, #c62828); }
+
+/* --- One-line from a PDF ------------------------------------------------- */
+.modal-box.pdf-wizard { gap: 10px; }
+.modal-box.pdf-wizard-large { width: min(1500px, 97vw); max-height: 94vh; }
+.pdf-steps { display: flex; gap: 14px; list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--muted); }
+.pdf-steps .current { color: var(--ink); font-weight: 600; }
+.pdf-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.modal-box label.pdf-inline { flex-direction: row; align-items: center; gap: 6px; }
+.modal-box label.pdf-inline input[type='number'] { width: 90px; }
+.pdf-busy { padding: 10px 0; color: var(--muted); font-size: 13px; }
+.pdf-page-scroll { overflow: auto; max-height: 62vh; border: 1px solid var(--border); background: #fff; }
+.pdf-page { position: relative; width: 100%; cursor: crosshair; touch-action: none; user-select: none; }
+.pdf-page img, .pdf-scan img { display: block; width: 100%; height: 100%; pointer-events: none; }
+.pdf-region { position: absolute; border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); pointer-events: none; }
+.pdf-check { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; min-height: 0; }
+.pdf-scan-scroll { overflow: auto; max-height: 64vh; border: 1px solid var(--border); background: #fff; }
+.pdf-scan { position: relative; }
+.pdf-mark { position: absolute; box-sizing: border-box; border: 2px solid #2a8f3c; border-radius: 2px; }
+.pdf-mark.k-bus { border-color: #d22; background: rgba(221, 34, 34, 0.12); }
+.pdf-mark.k-xfmr { border-color: #b02ac2; }
+.pdf-mark.k-ats { border-color: #1f6fe0; }
+.pdf-mark.k-gen { border-color: #b02ac2; border-radius: 50%; }
+.pdf-mark.k-feeder { border-color: #2a8f3c; border-radius: 50%; }
+.pdf-mark.doubt { border-style: dashed; border-color: #d98200; }
+.pdf-mark.off { opacity: 0.25; }
+.pdf-mark.hover { outline: 3px solid #ffbf00; outline-offset: 2px; z-index: 2; }
+.pdf-table-wrap { overflow: auto; max-height: 64vh; }
+.pdf-table tr.hover td { background: var(--hover); }
+.pdf-table tr.doubt td:first-child { box-shadow: inset 3px 0 0 #d98200; }
+.pdf-table tr.off { opacity: 0.5; }
+.pdf-table input:not([type='checkbox']) { min-width: 90px; }
+.pdf-ratings { white-space: nowrap; }
+.modal-box label.pdf-rating { flex-direction: row; align-items: center; gap: 3px; display: inline-flex; margin-right: 6px; font-size: 11.5px; color: var(--muted); }
+.modal-box label.pdf-rating input { width: 68px; min-width: 0; }
+@media (max-width: 1000px) { .pdf-check { grid-template-columns: 1fr; } }
+
+/* A scan behind the drawing: under everything, and never in the way. */
+.underlay-layer { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; user-select: none; transform-origin: 0 0; max-width: none; }
+.underlay-missing { display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; border: 2px dashed var(--border); color: var(--muted); font-size: 14px; }
+[data-theme='dark'] .underlay-layer:not(.underlay-missing) { filter: invert(0.92) hue-rotate(180deg); }
+
+/* --- Drawing sheet ------------------------------------------------------- */
+.modal-box.sheet-dialog { width: min(1400px, 97vw); max-height: 94vh; }
+.sheet-body { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 14px; min-height: 0; }
+.sheet-form { overflow: auto; max-height: 68vh; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+.sheet-form fieldset { display: flex; flex-direction: column; gap: 6px; }
+.sheet-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sheet-pair.three { grid-template-columns: 1fr 1fr 1fr; }
+.sheet-pair input, .sheet-form select { width: 100%; box-sizing: border-box; }
+.sheet-rev { display: grid; grid-template-columns: 52px 1fr 90px 28px; gap: 4px; }
+.sheet-rev input { min-width: 0; }
+.sheet-preview { overflow: auto; max-height: 68vh; border: 1px solid var(--border); background: #8a8f98; padding: 12px; }
+.sheet-preview img { display: block; width: 100%; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); }
+@media (max-width: 900px) { .sheet-body { grid-template-columns: 1fr; } }
+.underlay-editing { z-index: 5; pointer-events: all; cursor: move; outline: 2px dashed var(--accent); touch-action: none; }
+.underlay-editing img { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+.underlay-grip { position: absolute; box-sizing: border-box; background: #fff; border: 2px solid var(--accent); border-radius: 50%; pointer-events: all; touch-action: none; }
+.underlay-grip.nw { left: 0; top: 0; cursor: nwse-resize; }
+.underlay-grip.se { left: 100%; top: 100%; cursor: nwse-resize; }
+.underlay-grip.ne { left: 100%; top: 0; cursor: nesw-resize; }
+.underlay-grip.sw { left: 0; top: 100%; cursor: nesw-resize; }
+.underlay-banner { display: flex; gap: 10px; align-items: center; pointer-events: all; }
+.underlay-banner button { padding: 2px 10px; cursor: pointer; }
+.react-flow__controls-button.underlay-toggle.on { color: var(--accent); }
+.pdf-fixes { list-style: none; margin: 0; padding: 0; overflow: auto; max-height: 64vh; display: flex; flex-direction: column; gap: 6px; }
+.pdf-fixes li { border: 1px solid var(--border); border-left: 4px solid #d98200; border-radius: 4px; padding: 8px 10px; }
+.pdf-fixes li.error { border-left-color: #d22; }
+.pdf-fixes li.note { border-left-color: var(--border); }
+.pdf-fixes li:hover { background: var(--hover); }
+.modal-box .pdf-fixes label.prefs-radio { align-items: flex-start; }
+.pdf-fix-detail { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.pdf-fix-dot { width: 13px; text-align: center; color: var(--muted); }
+.pdf-mark.k-tag { border-color: #0a8f8f; border-radius: 30%; }
+.modal-box label.pdf-rating.pdf-spec { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 0; }
+.modal-box label.pdf-rating.pdf-spec input { width: 100%; min-width: 220px; }

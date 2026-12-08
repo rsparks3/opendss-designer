@@ -10,6 +10,37 @@ below. `frontend/e2e/planning.spec.ts` runs its exit demo end to end.
 
 ### Added
 
+- **One-line from a PDF.** **File → Import from → One-line from a PDF…**
+  reads a one-line diagram off a page of a drawing set, scanned or not,
+  into an editable circuit: buses, breakers, transformers, fused switches,
+  transfer switches, generators and feeders to panels, with the names and
+  ratings lettered on the sheet. Four steps: page, region, read, check;
+  every element read is a row to correct against the scan before anything
+  is built. The scan is then laid behind the drawing (**View → Underlay**),
+  or behind the open drawing with no reading at all (**Trace by hand**).
+  All of it runs in the browser: the PDF is not uploaded. See
+  `docs/record-drawings.md`.
+  - **Conductor keynotes.** A numbered hexagon on a conductor is matched to
+    the sheet's notes, and the conductor becomes a line with the ampacity
+    and impedance of the size the note gives (copper, NEC 310.16 at 75 °C
+    and Chapter 9 Table 9), at a placeholder length of 100 ft.
+  - **Fix step.** The circuit is validated before it is placed, and what
+    would stop it solving is offered as ticked repairs (wire a breaker
+    whose lead was lost to the bus it points at; remove a scrap). Optional.
+  - **The scan.** Canvas buttons show or hide it and put it in a move mode:
+    drag to shift, drag a corner to resize in proportion.
+- **Problems go to the element.** Clicking a problem selects its element
+  and brings the one-line to it.
+- **Drawing sheet.** **File → Export → Drawing sheet (PDF)…** prints the
+  one-line on a bordered sheet at a real paper size (ANSI B/D, ARCH C/D/E1,
+  ISO A3/A1) with a title block down the right edge: organisation and logo,
+  facility, job number, revisions, drawn/checked/approved, sheet title and
+  number, and an issue line. Numbered notes and a schedule of the devices
+  on a chosen bus go beside the drawing. Every entry is the user's and
+  there is no seal. Also as SVG and PNG.
+- **Transfer switches.** Right-click the canvas → **Add transfer switch
+  here**: a closed normal leg and an open emergency tie sharing a load side,
+  in a labelled box. Right-click either leg to throw both.
 - **Map wizard.** A circuit with no coordinates can now be put on the map
   (Map view → **Open the map wizard**, or **View → Map wizard…**): find the
   site by clicking, typing latitude and longitude, or an address search
@@ -23,6 +54,11 @@ below. `frontend/e2e/planning.spec.ts` runs its exit demo end to end.
 
 ### Changed
 
+- Project files are format **4** (the drawing sheet and the underlay's
+  placement; both optional). Format 3 files open unchanged.
+- The content security policy allows WebAssembly (`'wasm-unsafe-eval'`),
+  which the PDF import's page decoder and text reader need. Scripts and
+  workers are still this origin's only.
 - The toolbar's overlay buttons are one **Overlay** dropdown beside the
   scenario selector, with every overlay in it.
 

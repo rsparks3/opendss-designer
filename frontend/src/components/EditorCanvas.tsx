@@ -1,3 +1,4 @@
+import { UnderlayBanner, UnderlayControls, UnderlayLayer } from './UnderlayLayer'
 import {
   Background,
   BackgroundVariant,
@@ -183,6 +184,12 @@ export function EditorCanvas() {
     let frame = 0
     const onFit = () => {
       const all = useCircuitStore.getState().nodes
+      // Nothing drawn yet but a scan to trace over: fit that.
+      const scan = useCircuitStore.getState().underlay
+      if (!all.length && scan?.visible) {
+        void fitBounds({ x: scan.x, y: scan.y, width: scan.width, height: scan.height }, { padding: 0.05 })
+        return
+      }
       if (all.length > LARGE_CIRCUIT) {
         // The event arrives in the same tick as the load, before this
         // component has re-rendered with the large circuit's lower minZoom;
@@ -210,10 +217,22 @@ export function EditorCanvas() {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(attempt)
     }
+    // Bring one element to the middle of the view, close enough to read
+    // and far enough out to see what it is wired to (a problem clicked in
+    // the Problems tab).
+    const onFocus = (ev: Event) => {
+      const { nodeId, edgeId } = (ev as CustomEvent<{ nodeId?: string; edgeId?: string }>).detail ?? {}
+      const edge = edgeId ? useCircuitStore.getState().edges.find((e) => e.id === edgeId) : undefined
+      const ids = nodeId ? [nodeId] : edge ? [edge.source, edge.target] : []
+      const targets = ids.filter((id) => getNodes().some((n) => n.id === id)).map((id) => ({ id }))
+      if (targets.length) void fitView({ nodes: targets, maxZoom: 1.5, minZoom: 0.6, padding: 1.2, duration: 350 })
+    }
     window.addEventListener('opendss:fit-view', onFit)
+    window.addEventListener('opendss:focus', onFocus)
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('opendss:fit-view', onFit)
+      window.removeEventListener('opendss:focus', onFocus)
     }
   }, [fitView, fitBounds, getNodes])
 
@@ -517,10 +536,13 @@ export function EditorCanvas() {
               </svg>
             </ControlButton>
           )}
+          <UnderlayControls />
         </Controls>
+        <UnderlayBanner />
         {large && overview && <div className="canvas-hint overview-hint">Overview — zoom in to see and edit elements</div>}
         {!large && <MiniMap pannable zoomable />}
         {large && <LargeMiniMap />}
+        <UnderlayLayer />
         {busbarDraft && placementType === 'busbar' && (
           <ViewportPortal>
             <div

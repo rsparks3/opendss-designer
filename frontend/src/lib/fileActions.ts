@@ -42,7 +42,7 @@ function tooBig(files: File[], limit: number): string | null {
 
 /** Today as YYYY-MM-DD in the user's own time zone; an ISO string would
  *  date an evening export tomorrow. */
-function localDate(): string {
+export function localDate(): string {
   const d = new Date()
   const two = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`
@@ -111,6 +111,12 @@ const linkFile = (h: FileHandle | null) => useUiStore.getState().setFileHandle(h
 
 export function fitView() {
   window.dispatchEvent(new CustomEvent('opendss:fit-view'))
+}
+
+/** Select-and-show: centre the one-line on an element. Waits a frame so a
+ *  canvas that was just switched to has mounted. */
+export function focusElement(detail: { nodeId?: string; edgeId?: string }) {
+  requestAnimationFrame(() => window.dispatchEvent(new CustomEvent('opendss:focus', { detail })))
 }
 
 export function newCircuit() {
@@ -404,7 +410,9 @@ export async function runReliability(): Promise<ReliabilityResult | null> {
   }
 }
 
-export async function captureDiagram(): Promise<string | null> {
+/** The drawing as SVG. `bare` leaves off the caption and the corner title
+ *  block: the drawing alone, for a sheet that has its own. */
+export async function captureDiagram(opts: { bare?: boolean } = {}): Promise<string | null> {
   const pane = document.querySelector('.react-flow') as HTMLElement | null
   if (!pane) return null
   const { name, limits } = useCircuitStore.getState()
@@ -417,7 +425,7 @@ export async function captureDiagram(): Promise<string | null> {
   const caption = [name || 'circuit', drawing, localDate()].filter(Boolean).join(' · ')
   // On a sheet the caption's facts move into the title block.
   const study = useCircuitStore.getState().study
-  const sheet: SheetInfo | undefined = study?.sheet
+  const sheet: SheetInfo | undefined = study?.sheet && !opts.bare
     ? {
         title: study.title,
         caseName: study.caseName,
@@ -430,16 +438,19 @@ export async function captureDiagram(): Promise<string | null> {
       }
     : undefined
   // Exports go on white paper, so they are read off a light-theme drawing.
-  const legend =
-    rs.overlay === 'reliability'
+  // A sheet is a record of what is built: a colour key for an overlay that
+  // has no results behind it would be a key to nothing.
+  const legend = opts.bare && unsolved
+    ? []
+    : rs.overlay === 'reliability'
       ? reliabilityLegend(rs.reliability, (id, fallback) => elementName(id) ?? fallback)
       : legendFor(rs.overlay, limitsOf(limits))
-  return inLightTheme(() => diagramToSvg(pane, { caption: sheet ? undefined : caption, legend, sheet }))
+  return inLightTheme(() => diagramToSvg(pane, { caption: sheet || opts.bare ? undefined : caption, legend, sheet }))
 }
 
 /** "OpenDSS Designer 0.7.0", or just the name when the server is not
  *  answering. */
-async function softwareLabel(): Promise<string> {
+export async function softwareLabel(): Promise<string> {
   const h = await instanceHealth()
   return h?.version ? `OpenDSS Designer ${h.version}` : 'OpenDSS Designer'
 }

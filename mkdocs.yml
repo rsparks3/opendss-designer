@@ -52,6 +52,7 @@ nav:
   - Python API and command line: api.md
   - Importing models: importing-dss.md
   - The map: map.md
+  - Record drawings (PDF import, drawing sheet): record-drawings.md
   - Validation: validation.md
   - Deploying: deployment.md
   - Hosted service plan: hosted-service.md

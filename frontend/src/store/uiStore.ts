@@ -18,7 +18,7 @@ import {
  * or saved with a project; the preferences persist per browser.
  */
 
-export type Dialog = 'saveAs' | 'library' | 'shortcuts' | 'about' | 'find' | 'prefs' | 'project' | 'report' | 'gis' | 'screen' | 'allocate' | 'zoneAllocate' | 'adoption' | 'sizing' | null
+export type Dialog = 'saveAs' | 'library' | 'shortcuts' | 'about' | 'find' | 'prefs' | 'project' | 'report' | 'gis' | 'screen' | 'allocate' | 'zoneAllocate' | 'adoption' | 'sizing' | 'pdfImport' | 'sheet' | null
 
 /** Panels the View menu can show and hide. Keys match SidePanel storage keys. */
 export type PanelKey = 'palette2' | 'properties' | 'bottom'
@@ -62,6 +62,10 @@ interface UiState {
   /** The map wizard (Map view side panel): where the site is, and what a
    *  click on the map does while it is open -- drop the site marker, or
    *  place one element. */
+  /** The scan behind the one-line is being moved and resized: it takes the
+   *  pointer, and the drawing over it does not. */
+  underlayEdit: boolean
+  setUnderlayEdit: (on: boolean) => void
   mapWizard: boolean
   setMapWizard: (open: boolean) => void
   mapTool: { kind: 'anchor' } | { kind: 'place'; id: string } | null
@@ -190,6 +194,8 @@ export const useUiStore = create<UiState>()((set, get) => ({
 
   view: 'schematic',
   setView: (view) => set({ view }),
+  underlayEdit: false,
+  setUnderlayEdit: (underlayEdit) => set(underlayEdit ? { underlayEdit, view: 'schematic' } : { underlayEdit }),
   mapWizard: false,
   setMapWizard: (mapWizard) => set(mapWizard ? { mapWizard, view: 'geographic' } : { mapWizard, mapTool: null }),
   mapTool: null,

@@ -27,3 +27,6 @@ venv/
 .idea/
 .vscode/
 .DS_Store
+
+# Example drawings used to develop the PDF import; not ours to redistribute
+/WFHS building electrical plans.pdf

@@ -357,6 +357,11 @@ hand a study to a colleague.
   image exports, switched on in Project properties. Deliberately not done:
   arbitrary shapes, free lines, colour pickers, images — draw.io's job, not a
   planning tool's, and each one adds schema, export and dark-mode surface
+  (Revised 2026-12-08 for one case: a scanned drawing laid *behind* the
+  one-line as a tracing underlay, with the PDF import. It is not an
+  annotation: it is never exported, takes no clicks, and its pixels are
+  kept in the browser rather than the document. Images *on* the drawing
+  are still out.)
 
 ## M11 — Real models in — ✅ DONE (2026-10-12, branch `m11`)
 

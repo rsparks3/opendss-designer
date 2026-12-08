@@ -1,5 +1,5 @@
 import { ZoneAllocationDialog } from './ZoneAllocationDialog'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react'
 import { exportSaved, openFromLibrary, openProjectFile, saveAsChosen } from '../lib/fileActions'
 import { useInstanceHealth } from '../lib/instance'
 import { DOCS_URL, ISSUES_URL } from '../lib/menus'
@@ -17,6 +17,17 @@ import { SizingDialog } from './SizingDialog'
 import { AllocationDialog } from './AllocationDialog'
 import { AdoptionDialog } from './AdoptionDialog'
 import { LibraryDialog, SaveAsDialog } from './ProjectLibrary'
+
+// The PDF reader brings pdf.js and an OCR engine with it, and the sheet
+// export a PDF writer: loaded when asked for, not with the editor.
+const PdfImportWizard = lazy(() => import('./PdfImportWizard'))
+const SheetDialog = lazy(() => import('./SheetDialog'))
+
+const Loading = () => (
+  <div className="modal-overlay">
+    <div className="modal-box" role="status">Loading…</div>
+  </div>
+)
 
 /** Whichever dialog the UI store says is open. */
 export function Dialogs() {
@@ -71,6 +82,18 @@ export function Dialogs() {
       return <AdoptionDialog onClose={close} />
     case 'sizing':
       return <SizingDialog onClose={close} />
+    case 'pdfImport':
+      return (
+        <Suspense fallback={<Loading />}>
+          <PdfImportWizard onClose={close} />
+        </Suspense>
+      )
+    case 'sheet':
+      return (
+        <Suspense fallback={<Loading />}>
+          <SheetDialog onClose={close} />
+        </Suspense>
+      )
     default:
       return null
   }

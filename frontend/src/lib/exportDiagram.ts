@@ -209,7 +209,8 @@ function inlineSvg(src: SVGSVGElement): SVGSVGElement {
 }
 
 /** Elements of the canvas that are chrome, not drawing. */
-const SKIP = ['react-flow__handle', 'react-flow__resize-control', 'note-placeholder']
+// The underlay is a tracing aid behind the drawing, never part of it.
+const SKIP = ['react-flow__handle', 'react-flow__resize-control', 'note-placeholder', 'underlay-layer']
 
 export function diagramToSvg(pane: HTMLElement, opts: ExportOptions = {}): string {
   const viewport = pane.querySelector('.react-flow__viewport') as HTMLElement | null

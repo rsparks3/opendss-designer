@@ -51,6 +51,7 @@ def test_fixture_covers_every_type(fixture_json):
     assert fixture_json["xyCurves"]
     assert fixture_json["loadLevels"] and fixture_json["activeLevel"]
     assert fixture_json["scenarios"]
+    assert fixture_json["sheet"]["revisions"] and fixture_json["underlay"]
     assert any(n["params"].get("control") for n in fixture_json["nodes"])
     assert any(n["params"].get("invmode") for n in fixture_json["nodes"])
 
@@ -75,6 +76,8 @@ def test_fixture_validates_and_round_trips(fixture_json):
     assert dumped["loadLevels"] == fixture_json["loadLevels"]
     assert dumped["activeLevel"] == fixture_json["activeLevel"]
     assert dumped["scenarios"] == fixture_json["scenarios"]
+    assert dumped["sheet"] == fixture_json["sheet"]
+    assert dumped["underlay"] == fixture_json["underlay"]
     # height, geo and geometry are optional on the wire: the frontend writes
     # them only when there is one.
     assert dumped["nodes"] == [

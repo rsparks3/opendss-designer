@@ -13,7 +13,7 @@
 import type { CircuitJSON } from '../types/circuit'
 
 /** Bump when the document shape changes, and add a migration below. */
-export const SCHEMA_VERSION = 3
+export const SCHEMA_VERSION = 4
 
 export interface MigrationResult {
   circuit: CircuitJSON
@@ -34,10 +34,16 @@ export class DocumentError extends Error {}
  *  3 -- planning studies (generator standby, tags on series elements,
  *  service capacity on a source, withstand and bracing ratings, the duty
  *  margin and asymmetry factor in the limits, saved TCC device sets). All
- *  optional, defaulting to "as before": no change to a version-2 document. */
+ *  optional, defaulting to "as before": no change to a version-2 document.
+ *
+ *  4 -- record drawings (the sheet a drawing is plotted on, and a scan laid
+ *  behind it to trace). Both optional and absent by default. A version-3
+ *  document that asked for the old corner title block (`study.sheet`)
+ *  keeps asking for it: the new sheet is set up separately. */
 const MIGRATIONS: Record<number, (c: CircuitJSON) => CircuitJSON> = {
   1: (c) => c,
   2: (c) => c,
+  3: (c) => c,
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {

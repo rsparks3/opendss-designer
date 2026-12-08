@@ -42,6 +42,17 @@ export function ContextMenu({ target, onClose }: { target: MenuTarget; onClose: 
   if (target.kind === 'pane') {
     items.push({ label: 'Add note here', hint: 'N', action: () => writeNote(at()) })
     items.push({ label: 'Add zone here', hint: 'Z', action: () => void store.addNodeAt('zone', at()) })
+    items.push({ label: 'Add transfer switch here', action: () => void store.addTransferSwitchAt(at()) })
+  }
+  // Either leg of a transfer switch throws the pair.
+  const transfer = node?.type === 'breaker' && typeof node.data.params.transfer === 'string' ? node.data.params.transfer : ''
+  if (transfer && store.nodes.filter((n) => n.data.params.transfer === transfer).length === 2) {
+    const normal = store.nodes.find((n) => n.data.params.transfer === transfer && n.data.params.tie !== true)
+    const onNormal = normal?.data.params.closed !== false
+    items.push({
+      label: `Transfer ${transfer} to ${onNormal ? 'emergency' : 'normal'}`,
+      action: () => store.throwTransferSwitch(transfer),
+    })
   }
 
   if (node?.type === 'note') {

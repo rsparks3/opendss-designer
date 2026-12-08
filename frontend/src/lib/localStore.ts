@@ -13,10 +13,11 @@
 
 const DB_NAME = 'opendss-designer'
 // v1: the autosave slot. v2: the project library (lib/library.ts).
-const DB_VERSION = 2
+// v3: scans laid behind a drawing (lib/underlay.ts).
+const DB_VERSION = 3
 const STORE = 'documents'
 const LEGACY_KEY = 'opendss-designer.autosave'
-const ALL_STORES = [STORE, 'projects', 'projectBodies']
+const ALL_STORES = [STORE, 'projects', 'projectBodies', 'underlays']
 
 export function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {

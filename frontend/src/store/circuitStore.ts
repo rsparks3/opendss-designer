@@ -25,7 +25,9 @@ import type {
   LoadLevelJSON,
   PassthroughJSON,
   ScenarioJSON,
+  SheetJSON,
   StudyInfoJSON,
+  UnderlayJSON,
   TccCurveJSON,
   Winding,
   WireDataJSON,
@@ -80,6 +82,12 @@ export interface CircuitState {
   /** The study report's title block; cosmetic, results stay valid. */
   study: StudyInfoJSON | null
   setStudy: (study: StudyInfoJSON | null) => void
+  /** The sheet exported drawings are plotted on; null until one is set up. */
+  sheet: SheetJSON | null
+  setSheet: (sheet: SheetJSON | null) => void
+  /** A scan laid behind the drawing to trace over. */
+  underlay: UnderlayJSON | null
+  setUnderlay: (underlay: UnderlayJSON | null) => void
   /** Conductors and pole configurations (OpenDSS WireData, LineGeometry). */
   wireData: Record<string, WireDataJSON>
   setWireData: (name: string, spec: WireDataJSON) => void
@@ -154,6 +162,12 @@ export interface CircuitState {
   addNodeAt: (type: NodeType, pos: XY) => string
   /** A note centred on `pos`, its arrow on `target` when given, selected. */
   addNote: (pos: XY, target?: string) => string
+  /** A transfer switch: a closed normal leg and an open emergency leg onto
+   *  one load terminal, in a labelled box. Returns its name. */
+  addTransferSwitchAt: (pos: XY) => string
+  /** Throw a transfer switch (the breakers sharing `transfer: name`) to
+   *  its other source. */
+  throwTransferSwitch: (name: string) => void
   /** Notes are drawing, not circuit: text, size and arrow never make the
    *  results stale. */
   setNoteWidth: (id: string, width: number) => void
@@ -524,7 +538,7 @@ export function toCircuitJSON(
     'name' | 'nodes' | 'edges' | 'busNames' | 'loadShapes' | 'tccCurves' | 'lineCodes'
   > & Partial<Pick<CircuitState, 'passthrough' | 'comments' | 'limits' | 'study' | 'voltageBases' | 'crs'
     | 'xyCurves' | 'loadLevels' | 'activeLevel' | 'scenarios' | 'activeScenario' | 'scenarioBase'
-    | 'wireData' | 'lineGeometries' | 'history' | 'tagVocabulary' | 'allocations' | 'tccSets'>>,
+    | 'wireData' | 'lineGeometries' | 'history' | 'tagVocabulary' | 'allocations' | 'tccSets' | 'sheet' | 'underlay'>>,
 ): CircuitJSON {
   // While a scenario is open the drawing on screen is the scenario's; the
   // document holds the base and the deltas, refreshed from the drawing.
@@ -583,6 +597,8 @@ export function toCircuitJSON(
     ...(s.tagVocabulary?.length ? { tagVocabulary: s.tagVocabulary } : {}),
     ...(s.allocations?.length ? { allocations: s.allocations } : {}),
     ...(s.tccSets?.length ? { tccSets: s.tccSets } : {}),
+    ...(s.sheet ? { sheet: s.sheet } : {}),
+    ...(s.underlay ? { underlay: s.underlay } : {}),
   }
 }
 
@@ -696,6 +712,10 @@ export const useCircuitStore = create<CircuitState>()(
         })),
       study: null,
       setStudy: (study) => set({ study, dirty: true }),
+      sheet: null,
+      setSheet: (sheet) => set({ sheet, dirty: true }),
+      underlay: null,
+      setUnderlay: (underlay) => set({ underlay, dirty: true }),
       wireData: {},
       setWireData: (name, spec) => {
         set({ wireData: { ...get().wireData, [name]: spec }, dirty: true })
@@ -1021,6 +1041,66 @@ export const useCircuitStore = create<CircuitState>()(
           })
         }
         return id
+      },
+      // A transfer switch is two interlocked switches, and is drawn as two:
+      // every study already knows what a closed breaker and an open tie
+      // are, where a three-terminal element of its own would be a special
+      // case in each of them. The box and the shared `transfer` name are
+      // what make the pair one device on the drawing.
+      addTransferSwitchAt: (pos) => {
+        const taken = takenNames(get())
+        let k = 1
+        while (taken.has(`ATS-${k}-N`) || taken.has(`ATS-${k}-E`)) k++
+        const name = `ATS-${k}`
+        const size = NODE_SIZE.breaker
+        const leg = (suffix: 'N' | 'E', dx: number, closed: boolean): AppNode => ({
+          id: newId('n'),
+          type: 'breaker',
+          position: { x: snapGrid(pos.x + dx - size.w / 2), y: snapGrid(pos.y - size.h / 2) },
+          data: {
+            params: {
+              ...defaultParams('breaker'),
+              name: `${name}-${suffix}`,
+              closed,
+              transfer: name,
+              ...(closed ? {} : { tie: true }),
+            },
+          },
+        })
+        const normal = leg('N', -50, true)
+        const emergency = leg('E', 50, false)
+        const zone: AppNode = {
+          id: newId('n'),
+          type: 'zone',
+          position: { x: normal.position.x - 40, y: normal.position.y - 30 },
+          width: 260,
+          height: 130,
+          data: { params: { label: `${name} · transfer switch`, color: 'amber' } },
+        }
+        // The two legs share their load side.
+        const common: AppEdge = {
+          id: newId('e'),
+          type: 'wire',
+          source: normal.id,
+          sourceHandle: 't2',
+          target: emergency.id,
+          targetHandle: 't2',
+          data: { params: {} },
+        }
+        set({ nodes: [...get().nodes, zone, normal, emergency], edges: [...get().edges, common], dirty: true })
+        markStale()
+        return name
+      },
+      throwTransferSwitch: (name) => {
+        const legs = get().nodes.filter((n) => n.type === 'breaker' && n.data.params.transfer === name)
+        if (legs.length !== 2) return
+        set({
+          nodes: get().nodes.map((n) =>
+            legs.includes(n) ? { ...n, data: { ...n.data, params: { ...n.data.params, closed: n.data.params.closed === false } } } : n,
+          ),
+          dirty: true,
+        })
+        markStale()
       },
       setNoteWidth: (id, width) => {
         const w = Math.max(60, snapGrid(width))
@@ -1398,6 +1478,8 @@ export const useCircuitStore = create<CircuitState>()(
           tagVocabulary: c.tagVocabulary ?? [],
           allocations: c.allocations ?? [],
           tccSets: c.tccSets ?? [],
+          sheet: c.sheet ?? null,
+          underlay: c.underlay ?? null,
           dirty: false,
         })
         // Cleared here rather than at each call site: Open used to leave the
@@ -1436,6 +1518,8 @@ export const useCircuitStore = create<CircuitState>()(
           tagVocabulary: [],
           allocations: [],
           tccSets: [],
+          sheet: null,
+          underlay: null,
           dirty: true,
           projectId: null,
         })
@@ -1629,6 +1713,8 @@ export const useCircuitStore = create<CircuitState>()(
         tagVocabulary: s.tagVocabulary,
         allocations: s.allocations,
         tccSets: s.tccSets,
+        sheet: s.sheet,
+        underlay: s.underlay,
       }),
       limit: 100,
       // By reference, element by element. Every action replaces what it
