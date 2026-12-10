@@ -42,12 +42,13 @@ export function dpiFor(clip: { w: number; h: number }, want = 200): number {
 }
 
 export async function openPdf(data: ArrayBuffer): Promise<PdfDoc> {
-  const doc = await pdfjs.getDocument({
+  const task = pdfjs.getDocument({
     data,
     wasmUrl: `${import.meta.env.BASE_URL}vendor/pdfjs/`,
     // A scanned sheet is one very large image; let it through whole.
     maxImageSize: -1,
-  }).promise
+  })
+  const doc = await task.promise
   return {
     pages: doc.numPages,
     size: async (n) => {
@@ -75,6 +76,6 @@ export async function openPdf(data: ArrayBuffer): Promise<PdfDoc> {
       page.cleanup()
       return canvas
     },
-    close: () => void doc.destroy(),
+    close: () => void task.destroy(),
   }
 }

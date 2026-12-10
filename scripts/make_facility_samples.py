@@ -141,7 +141,8 @@ def installation() -> None:
              {"name": "DENTAL CLINIC", "kw": 250, "pf": 0.9, "priority": "essential",
               "building": "Bldg 1210", "tags": ["medical"], "numcust": 1}, fuse=True)
     b.sym("gen1", "generator", 370, 720, name="G1", kv=MV, kw=1200, pf=0.9, kva=1500, phases=3,
-          conn="wye", model=1, enabled=False, islandMode="grid", xdpp=0.15, fuelHours=72, standby=True)
+          conn="wye", model=1, enabled=False, islandMode="grid", xdpp=0.15, fuelHours=72,
+          standby=True)
     b.wire("w_g1", "bus_hosp", "c", "gen1", "t1")
 
     # Feeder 2: operations and support, with G2 at the central plant and a

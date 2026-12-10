@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useReactFlow } from '@xyflow/react'
 import { renderedEdgePoints } from '../lib/edgeGeometry'
 import { effectivePhasing } from '../lib/phasing'
@@ -28,6 +29,12 @@ interface MenuItem {
 /** Right-click menu for nodes, edges and empty canvas. */
 export function ContextMenu({ target, onClose }: { target: MenuTarget; onClose: () => void }) {
   const { deleteElements, screenToFlowPosition } = useReactFlow()
+  // The canvas pans on the right button, so its menu opens when the button
+  // is released. Windows sends the browser's own contextmenu event after
+  // that release (Linux and macOS send it on the press), and it lands on the
+  // backdrop this menu has just drawn: that one belongs to the gesture that
+  // opened the menu and must not close it.
+  const openedAt = useRef(performance.now())
   const store = useCircuitStore.getState()
   const node = target.kind === 'node' ? store.nodes.find((n) => n.id === target.id) : undefined
   const edge = target.kind === 'edge' ? store.edges.find((e) => e.id === target.id) : undefined
@@ -231,7 +238,13 @@ export function ContextMenu({ target, onClose }: { target: MenuTarget; onClose: 
 
   return (
     <>
-      <div className="menu-backdrop" onClick={onClose} onContextMenu={(e) => { e.preventDefault(); onClose() }} />
+      <div className="menu-backdrop" onClick={onClose} onContextMenu={(e) => {
+          e.preventDefault()
+          const sameGesture = performance.now() - openedAt.current < 400
+            && Math.abs(e.clientX - target.x) < 4 && Math.abs(e.clientY - target.y) < 4
+          if (!sameGesture) onClose()
+        }}
+      />
       <div className="context-menu" style={{ left: target.x, top: target.y }}>
         {items.map((item) => (
           <button
